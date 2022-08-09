@@ -14,6 +14,7 @@ def package_show(context, data_dict):
     # The parent dataset is private so it doesn't appear in the lists
     # but we want to override the authentication checks so we can
     # access the child datasets that represent the different versions
+    original_context = context.copy()
     ignore_auth = context.get('ignore_auth')
     context['ignore_auth'] = True
 
@@ -43,7 +44,7 @@ def package_show(context, data_dict):
             dataset_type = DatasetType.unversioned
 
     all_active_versions = _get_ordered_active_dataset_versions(
-        get_context(context),
+        get_context(original_context),
         data_dict.copy(),  # Will get modified so make a copy
         all_version_names)
 
@@ -120,8 +121,11 @@ def _get_ordered_active_dataset_versions(context, data_dict, child_names):
 
     for name in child_names:
         data_dict['id'] = name
-        version = ckan_package_show(context, data_dict)
-        if version['state'] == 'active' and not version['private']:
+        try:
+            version = ckan_package_show(context, data_dict)
+        except logic.NotAuthorized:
+            continue
+        if version['state'] == 'active':
             versions.append(version)
 
     versions.sort(key=_get_version, reverse=True)
