@@ -9,7 +9,7 @@ import ckanext.datasetversions.helpers as helpers
 class DatasetversionsPlugin(plugins.SingletonPlugin):
     plugins.implements(plugins.IActions)
     plugins.implements(plugins.IConfigurer)
-    plugins.implements(plugins.IPackageController)
+    plugins.implements(plugins.IPackageController, inherit=True)
     plugins.implements(plugins.ITemplateHelpers)
 
     # IActions
@@ -30,25 +30,7 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
         toolkit.add_resource('fanstatic', 'datasetversions')
 
     # IPackageController
-    def read(self, entity):
-        pass
-
-    def create(self, entity):
-        pass
-
-    def edit(self, entity):
-        pass
-
-    def authz_add_role(self, object_role):
-        pass
-
-    def authz_remove_role(self, object_role):
-        pass
-
-    def delete(self, entity):
-        pass
-
-    def after_create(self, context, pkg_dict):
+    def after_dataset_create(self, context, pkg_dict):
         '''
             Extensions will receive the validated data dict after the package
             has been created (Note that the create method will return a package
@@ -57,7 +39,7 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
         '''
         pass
 
-    def after_update(self, context, pkg_dict):
+    def after_dataset_update(self, context, pkg_dict):
         '''
             Extensions will receive the validated data dict after the package
             has been updated (Note that the edit method will return a package
@@ -65,14 +47,14 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
         '''
         pass
 
-    def after_delete(self, context, pkg_dict):
+    def after_dataset_delete(self, context, pkg_dict):
         '''
             Extensions will receive the data dict (tipically containing
             just the package id) after the package has been deleted.
         '''
         pass
 
-    def after_show(self, context, pkg_dict):
+    def after_dataset_show(self, context, pkg_dict):
         '''
             Extensions will receive the validated data dict after the package
             is ready for display (Note that the read method will return a
@@ -80,7 +62,7 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
         '''
         pass
 
-    def before_search(self, search_params):
+    def before_dataset_search(self, search_params):
         '''
             Extensions will receive a dictionary with the query parameters,
             and should return a modified (or not) version of it.
@@ -92,7 +74,7 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
         '''
         return search_params
 
-    def after_search(self, search_results, search_params):
+    def after_dataset_search(self, search_results, search_params):
         '''
             Extensions will receive the search results, as well as the search
             parameters, and should return a modified (or not) object with the
@@ -111,13 +93,13 @@ class DatasetversionsPlugin(plugins.SingletonPlugin):
 
         return search_results
 
-    def before_index(self, package_dict):
+    def before_dataset_index(self, package_dict):
         # We recalculate this on the fly so don't index it
         package_dict.pop('_versions', False)
 
         return package_dict
 
-    def before_view(self, pkg_dict):
+    def before_dataset_view(self, pkg_dict):
         '''
              Extensions will recieve this before the dataset gets
              displayed. The dictionary passed will be the one that gets
